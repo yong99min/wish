@@ -129,6 +129,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const short = s => { const m = String(s).match(/^(\d+)/); return m ? m[1] : String(s).slice(0, 1); };
 const opt = (name, value, label, extra = '', n = '') => `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"><span class="bub">${esc(n)}</span>${extra}<span class="t">${esc(label)}</span></label>`;
 let cfg; const KEY = 'wishtree-sent';
+// 테스트용: 주소 뒤에 ?reset 붙여 열면 이 폰의 '이미 보냄' 기록을 지움
+if (/[?&#]reset/.test(location.href)) { try { localStorage.removeItem(KEY); } catch (e) {} history.replaceState(null, '', location.pathname); }
 const sent = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
 const val = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
 
