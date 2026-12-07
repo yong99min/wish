@@ -130,6 +130,7 @@ const short = s => { const m = String(s).match(/^(\d+)/); return m ? m[1] : Stri
 const opt = (name, value, label, extra = '', n = '') => `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"><span class="bub">${esc(n)}</span>${extra}<span class="t">${esc(label)}</span></label>`;
 let cfg; const KEY = 'wishtree-sent';
 // 테스트용: 주소 뒤에 ?reset 붙여 열면 이 폰의 '이미 보냄' 기록을 지움
+try { localStorage.removeItem('wishtree-me'); } catch (e) {}   // 예전 버전이 남긴 이름 기억 삭제 (친구 폰 빌려 쓸 때 남의 이름이 채워지지 않게)
 if (/[?&#]reset/.test(location.href)) { try { localStorage.removeItem(KEY); } catch (e) {} history.replaceState(null, '', location.pathname); }
 const sent = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
 const val = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
@@ -148,9 +149,6 @@ call('getConfig').then(c => {
   document.querySelector('input[name=wrap]').checked = true;
   $('wish').maxLength = c.maxLen; $('cnt').textContent = `0/${c.maxLen}`;
   if (!c.mask) $('maskNote').textContent = '큰 화면에 이름이 그대로 나와요.';
-  try { const me = JSON.parse(localStorage.getItem('wishtree-me') || '{}');
-    if (me.name) $('nm').value = me.name;
-    ['grade', 'cls'].forEach(k => { const i = [...document.querySelectorAll(`input[name=${k}]`)].find(x => x.value === me[k]); if (i) i.checked = true; }); } catch (e) {}
   limit();
 });
 const showDone = (h, m) => { if (h) $('doneH').textContent = h; if (m) $('doneMsg').textContent = m; $('form').style.display = 'none'; $('done').style.display = 'block'; scrollTo(0, 0); const s = $('stamp'); s.classList.remove('on'); setTimeout(() => s.classList.add('on'), 120); };
@@ -164,7 +162,7 @@ $('go').addEventListener('click', () => {
   call('submitWish', d).then(r => {
     $('go').disabled = false; $('go').textContent = '소원 접수하기';
     if (!r.ok) { if (r.done) { try { localStorage.setItem(KEY, 1); } catch (e) {} showDone('이미 소원을 보냈어요', r.msg); return; } $('msg').textContent = r.msg; return; }
-    try { localStorage.setItem(KEY, sent() + 1); localStorage.setItem('wishtree-me', JSON.stringify({ name: d.name, grade: d.grade, cls: d.cls })); } catch (e) {}
+    try { localStorage.setItem(KEY, sent() + 1); } catch (e) {}
     showDone(null, r.pending ? '선생님이 확인하면 큰 화면에 나와요. 소원은 한 사람당 한 번만 보낼 수 있어요.' : null);
   }).catch(() => { $('go').disabled = false; $('go').textContent = '소원 접수하기'; $('msg').textContent = '전송이 안 됐어요. 잠깐 뒤에 다시 눌러줘.'; });
 });
