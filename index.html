@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소원 답안지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bagel-fat-one@5.3.1/400.css">
+<style>
+/* VOICE  시험 끝나고 받는 '진짜 쓰고 싶은' 답안지. 장난스럽지만 양식은 진지하게.
+   IDEA   수능 OMR 답안지: 학년·반은 마킹, 소원은 서술형 답란, 제출하면 접수 도장
+   COLOUR 흰 답안지 #FBF8F1 · OMR 분홍 선 #FF4F9A(글자는 #C2185B) · 사인펜 먹색 #23302A · 리소 초록 #0E8A55
+   TYPE   Bagel Fat One(제목) + Pretendard(양식)
+   LAYOUT 한 장짜리 세로 양식, 표처럼 칸이 나뉨 */
+:root{--sheet:#FBF8F1;--desk:#E7DFCE;--line:#FF4F9A;--line-t:#C2185B;--ink:#23302A;--soft:#5B6660;--green:#0E8A55;
+  --ease-out:cubic-bezier(.23,1,.32,1);--f-d:'Bagel Fat One','Pretendard Variable',sans-serif;--f-b:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 var(--f-b);word-break:keep-all}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sheet{max-width:460px;margin:14px auto 28px;background:var(--sheet);padding:18px 16px 22px;box-shadow:0 1px 0 rgba(35,48,42,.1),0 16px 30px -20px rgba(35,48,42,.55);position:relative}
+.head{border:2px solid var(--line);outline:2px solid var(--line);outline-offset:3px;padding:12px 14px;margin:4px}
+.head .yr{margin:0;font-size:13px;font-weight:700;color:var(--line-t);letter-spacing:.02em}
+.head h1{margin:2px 0 0;font:400 30px/1.1 var(--f-d);color:var(--ink);text-wrap:balance}
+.head p{margin:6px 0 0;font-size:13px;color:var(--soft)}
+#demo{display:none;margin:0 4px 10px;font-size:13px;font-weight:600;color:#fff;background:var(--line-t);padding:4px 8px}
+</style>
+<main class="sheet" id="form">
+  <header class="head">
+    <p class="yr"><span id="ttl">우리 학교 소원트리</span></p>
+    <h1>크리스마스 소원 답안지</h1>
+    <p>칸을 손가락으로 눌러 마킹하세요. 한 사람당 한 장만 낼 수 있어요.</p>
+  </header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);margin-top:16px;border:2px solid var(--line)}
+.cell{border-right:2px solid var(--line)}
+.cell:last-child{border-right:0}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+.cap{float:left;display:block;width:100%;background:var(--line);color:#fff;font-weight:700;font-size:14px;text-align:center;padding:4px 0;margin:0}
+.opts{clear:both;display:grid;grid-auto-flow:row;padding:6px 6px 8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.grid.wide .cell{border-right:0}
+.grid.wide .cell+.cell{border-top:2px solid var(--line)}
+.opts.many{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 0}
+.opts.many .opt{justify-content:center;padding:0}
+.opts.many .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.opt{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;cursor:pointer;color:var(--line-t);font-weight:700;font-size:15px}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.bub{flex:none;width:34px;height:22px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--line-t);font-weight:800;transition:background .12s var(--ease-out),border-color .12s}
+.opt input:checked + .bub{background:var(--ink);border-color:var(--ink);color:transparent;border-radius:46% 54% 50% 50% / 55% 45% 55% 45%}
+.opt input:focus-visible + .bub{outline:3px solid var(--green);outline-offset:3px}
+.opt input:checked ~ .t{color:var(--ink)}
+.name{margin-top:12px;border:2px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr)}
+.name label{background:var(--line);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.name input{font:700 20px var(--f-b);color:var(--ink);border:0;background:transparent;padding:10px 12px;min-height:50px;letter-spacing:.08em}
+.name input::placeholder{color:#B9A9AE;letter-spacing:0;font-weight:500}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+</style>
+  <div class="name"><label for="nm">성명</label><input id="nm" maxlength="12" autocomplete="name" placeholder="김지민"></div>
+  <div class="grid">
+    <fieldset class="cell"><legend class="cap">학년</legend><div class="opts" id="grades"></div></fieldset>
+    <fieldset class="cell"><legend class="cap">구역</legend><div class="opts" id="classes"></div></fieldset>
+  </div>
+
+<style>
+.essay{margin-top:16px;border:2px solid var(--line)}
+.essay label{display:flex;justify-content:space-between;background:var(--line);color:#fff;font-weight:700;font-size:14px;padding:4px 10px}
+.essay textarea{display:block;width:100%;height:146px;resize:none;border:0;padding:4px 12px 0;font:500 19px/36px var(--f-b);color:var(--ink);
+  background:repeating-linear-gradient(transparent 0 35px,rgba(255,79,154,.45) 35px 36px);background-attachment:local}
+.essay textarea::placeholder{color:#B9A9AE}
+.wrap{margin-top:16px;border:2px solid var(--line)}
+.wrap .opts{grid-template-columns:1fr 1fr}
+.wrap svg{width:34px;height:31px;flex:none}
+.note{margin:12px 4px 0;font-size:13px;color:var(--soft)}
+.msg{margin:10px 4px 0;min-height:1.4em;font-weight:700;color:var(--line-t)}
+.go{display:block;width:100%;margin-top:10px;font:700 19px var(--f-b);min-height:56px;border:0;background:var(--ink);color:var(--sheet);cursor:pointer;transition:transform .12s var(--ease-out)}
+.go:active{transform:scale(.97)}
+.go:disabled{opacity:.55}
+.go:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+</style>
+  <div class="essay"><label for="wish"><span>서술형 답란: 나의 소원</span><span id="cnt"></span></label>
+    <textarea id="wish" maxlength="200" placeholder="크리스마스에 이뤄졌으면 하는 것"></textarea></div>
+  <fieldset class="wrap"><legend class="cap">선물상자 포장지</legend><div class="opts" id="wraps"></div></fieldset>
+  <p class="note" id="maskNote">큰 화면에는 이름이 김*민처럼 가려져 나와요. 경품에 뽑히면 그때 이름이 다 나와요.</p>
+  <p class="msg" id="msg" role="alert"></p>
+  <button class="go" id="go">답안지 제출하기</button>
+</main>
+
+<style>
+#done{display:none;text-align:center;padding:30px 20px 34px}
+#done .stampbox{position:relative;height:150px}
+#stamp{width:150px;height:150px;opacity:0;transform:scale(1.8) rotate(-30deg)}
+#stamp.on{opacity:.92;transform:scale(1) rotate(-12deg);transition:transform .2s cubic-bezier(.2,.9,.3,1.25),opacity .1s}
+#done h2{margin:16px 0 6px;font:400 30px/1.15 var(--f-d)}
+#done p{margin:0 0 20px;color:var(--soft)}
+</style>
+<main class="sheet" id="done" aria-live="polite">
+  <div class="stampbox"><svg id="stamp" viewBox="0 0 150 150" aria-hidden="true">
+    <defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>
+    <g filter="url(#rough)" style="mix-blend-mode:multiply"><circle cx="75" cy="75" r="66" fill="none" stroke="#E8324F" stroke-width="8"/><circle cx="75" cy="75" r="53" fill="none" stroke="#E8324F" stroke-width="3"/>
+    <text x="75" y="88" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="38" fill="#E8324F">접수</text></g></svg></div>
+  <h2 id="doneH">소원이 접수됐어요</h2>
+  <p id="doneMsg">큰 화면을 봐. 네 소원이 선물상자가 되어 트리 아래로 가는 중이야.<br>소원은 한 사람당 한 번만 보낼 수 있어요.</p>
+</main>
+
+<script>window.WISH_API="https://script.google.com/macros/s/AKfycbwewHA2g_mT1l_E-SeGIL5Ab_rlNAk84EiHZ75dp8c1ghiTfz9pyjWlkOlRbE2L_Tsl/exec";</script>
+<script>
+{
+const LIVE = typeof google !== 'undefined' && google.script && google.script.run;
+const API = window.WISH_API;   // 깃허브 페이지 버전: 구글 로그인 쿠키 없이 웹앱에 직접 요청
+const call = (fn, ...a) => new Promise((res, rej) => {
+  if (API) {
+    const req = fn === 'getConfig' ? fetch(API + '?api=config', { credentials: 'omit' })
+      : fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(a[0]) });
+    req.then(r => r.json()).then(res, rej);
+  } else if (LIVE) { const r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn](...a); }
+  else setTimeout(() => res(fn === 'getConfig' ? { title: '우리 학교 소원트리', grades: ['고3', '고2', '고1', '중3', '중2', '중1'], classes: Array.from({length:35},(_, i)=>(i+1)+'구역'), maxLen: 200, mask: true, perDevice: 3, approval: false } : { ok: true }), 350);
+});
+const $ = id => document.getElementById(id);
+const WRAPS = [['red', '빨강', '#8E2228', '#E8C987'], ['green', '초록', '#1E513A', '#E8C987'], ['blue', '남색', '#22304A', '#C9A35C'], ['gold', '금색', '#B8914E', '#7A1D22']];
+const box = (b, r) => `<svg viewBox="0 0 48 44" aria-hidden="true"><rect x="3" y="15" width="42" height="28" fill="${b}" stroke="#23302A" stroke-width="${b === '#FBF8F1' ? 2 : 0}"/><rect x="0" y="9" width="48" height="10" fill="${b}" stroke="#23302A" stroke-width="${b === '#FBF8F1' ? 2 : 0}"/><rect x="21.5" y="9.5" width="6" height="34" fill="${r}"/><rect x="3.5" y="26" width="42" height="5" fill="${r}"/><path d="M24 9 C14 -2 6 4 15 9 Z M24 9 C34 -2 42 4 33 9 Z" fill="${r}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const short = s => { const m = String(s).match(/^(\d+)/); return m ? m[1] : String(s).slice(0, 1); };
+const opt = (name, value, label, extra = '', n = '') => `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"><span class="bub">${esc(n)}</span>${extra}<span class="t">${esc(label)}</span></label>`;
+let cfg; const KEY = 'wishtree-sent';
+const sent = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+const val = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
+
+call('getConfig').then(c => {
+  cfg = c; $('ttl').textContent = c.title || '소원트리';
+  $('grades').innerHTML = c.grades.map((g, i) => opt('grade', g, g, '', i + 1)).join('');
+  $('classes').innerHTML = c.classes.map((x, i) => opt('cls', x, x, '', i + 1)).join('');
+  if (c.classes.length > 12) {
+    // 구역이 많으면 숫자만 5열로, 학년 아래 한 줄 전체를 쓴다
+    $('classes').innerHTML = c.classes.map(x => opt('cls', x, x, '', (String(x).match(/\d+/) || [x])[0])).join('');
+    $('classes').classList.add('many'); $('classes').closest('.grid').classList.add('wide');
+  } else if (c.classes.length > 6) $('classes').classList.add('two');
+  if (c.grades.length > 4) $('grades').classList.add('two');
+  $('wraps').innerHTML = WRAPS.map(([k, n, b, r]) => opt('wrap', k, n, box(b, r))).join('');
+  document.querySelector('input[name=wrap]').checked = true;
+  $('wish').maxLength = c.maxLen; $('cnt').textContent = `0/${c.maxLen}`;
+  if (!c.mask) $('maskNote').textContent = '큰 화면에 이름이 그대로 나와요.';
+  try { const me = JSON.parse(localStorage.getItem('wishtree-me') || '{}');
+    if (me.name) $('nm').value = me.name;
+    ['grade', 'cls'].forEach(k => { const i = [...document.querySelectorAll(`input[name=${k}]`)].find(x => x.value === me[k]); if (i) i.checked = true; }); } catch (e) {}
+  limit();
+});
+const showDone = (h, m) => { if (h) $('doneH').textContent = h; if (m) $('doneMsg').textContent = m; $('form').style.display = 'none'; $('done').style.display = 'block'; scrollTo(0, 0); const s = $('stamp'); s.classList.remove('on'); setTimeout(() => s.classList.add('on'), 120); };
+const limit = () => { if (sent() >= 1) showDone('이미 소원을 보냈어요', '소원은 한 사람당 한 번만 보낼 수 있어요. 큰 화면에서 네 상자를 찾아봐!'); };
+$('wish').addEventListener('input', () => { $('cnt').textContent = `${$('wish').value.length}/${cfg ? cfg.maxLen : 200}`; });
+$('go').addEventListener('click', () => {
+  const d = { grade: val('grade'), cls: val('cls'), name: $('nm').value.trim(), wish: $('wish').value.trim(), color: val('wrap') || 'red' };
+  const miss = !d.name ? ['nm', '성명 칸을 채워줘.'] : !d.grade ? [null, '학년에 마킹해줘.'] : !d.cls ? [null, '구역에 마킹해줘.'] : d.wish.length < 2 ? ['wish', '서술형 답란에 소원을 써줘.'] : null;
+  if (miss) { $('msg').textContent = miss[1]; if (miss[0]) $(miss[0]).focus(); return; }
+  $('go').disabled = true; $('go').textContent = '제출하는 중…'; $('msg').textContent = '';
+  call('submitWish', d).then(r => {
+    $('go').disabled = false; $('go').textContent = '답안지 제출하기';
+    if (!r.ok) { if (r.done) { try { localStorage.setItem(KEY, 1); } catch (e) {} showDone('이미 소원을 보냈어요', r.msg); return; } $('msg').textContent = r.msg; return; }
+    try { localStorage.setItem(KEY, sent() + 1); localStorage.setItem('wishtree-me', JSON.stringify({ name: d.name, grade: d.grade, cls: d.cls })); } catch (e) {}
+    showDone(null, r.pending ? '선생님이 확인하면 큰 화면에 나와요. 소원은 한 사람당 한 번만 보낼 수 있어요.' : null);
+  }).catch(() => { $('go').disabled = false; $('go').textContent = '답안지 제출하기'; $('msg').textContent = '전송이 안 됐어요. 잠깐 뒤에 다시 눌러줘.'; });
+});
+}
+</script>
+</body>
+</html>
