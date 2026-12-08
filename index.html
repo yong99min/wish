@@ -77,6 +77,17 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outlin
 .wrap{margin-top:16px;border:2px solid var(--line)}
 .wrap .opts{grid-template-columns:1fr 1fr}
 .wrap svg{width:34px;height:31px;flex:none}
+.wrap .opts.three{grid-template-columns:1fr 1fr 1fr}
+.wrap .opt{gap:6px;font-size:14px}
+.wrap .opt svg{width:26px;height:26px;flex:none;shape-rendering:crispEdges}
+.opt.off{opacity:.38;cursor:not-allowed}
+#kinds{grid-template-columns:1fr!important}
+#pvImg{flex:none;display:block;width:56px;height:56px}
+.opt .left{display:inline;margin-left:8px;font-size:11px;font-weight:600;color:var(--soft)}
+.sw{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(35,48,42,.25)}
+.pv{margin-top:16px;display:flex;gap:14px;align-items:center;background:#16241C;color:#F3E8D3;padding:12px 14px}
+.pv svg{width:56px;height:56px;shape-rendering:crispEdges;filter:drop-shadow(0 0 8px rgba(255,220,160,.5))}
+.pv p{margin:0;font-size:15px;line-height:1.45}
 .note{margin:12px 4px 0;font-size:13px;color:var(--soft)}
 .msg{margin:10px 4px 0;min-height:1.4em;font-weight:700;color:var(--line-t)}
 .go{display:block;width:100%;margin-top:10px;font:700 19px var(--f-b);min-height:56px;border:0;background:var(--ink);color:var(--sheet);cursor:pointer;transition:transform .12s var(--ease-out)}
@@ -86,7 +97,10 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outlin
 </style>
   <div class="essay"><label for="wish"><span>접수 내용: 나의 소원</span><span id="cnt"></span></label>
     <textarea id="wish" maxlength="200" placeholder="크리스마스에 이뤄졌으면 하는 것"></textarea></div>
-  <fieldset class="wrap"><legend class="cap">선물상자 포장지</legend><div class="opts" id="wraps"></div></fieldset>
+  <fieldset class="wrap"><legend class="cap">트리에 걸 것</legend><div class="opts" id="kinds"></div></fieldset>
+  <fieldset class="wrap" id="shapeSet" hidden><legend class="cap">장식 모양</legend><div class="opts" id="shapes"></div></fieldset>
+  <fieldset class="wrap"><legend class="cap">색</legend><div class="opts three" id="colors"></div></fieldset>
+  <div class="pv" aria-live="polite"><span id="pvImg"></span><p id="pvTxt"></p></div>
   <p class="note" id="maskNote">큰 화면에는 이름이 김*민처럼 가려져 나와요. 경품에 뽑히면 그때 이름이 다 나와요.</p>
   <p class="msg" id="msg" role="alert"></p>
   <button class="go" id="go">소원 접수하기</button>
@@ -106,7 +120,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outlin
     <g filter="url(#rough)" style="mix-blend-mode:multiply"><circle cx="75" cy="75" r="66" fill="none" stroke="#E8324F" stroke-width="8"/><circle cx="75" cy="75" r="53" fill="none" stroke="#E8324F" stroke-width="3"/>
     <text x="75" y="88" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="38" fill="#E8324F">접수</text></g></svg></div>
   <h2 id="doneH">소원이 접수됐어요</h2>
-  <p id="doneMsg">큰 화면을 봐. 네 소원이 선물상자가 되어 트리 아래로 가는 중이야.<br>소원은 한 사람당 한 번만 보낼 수 있어요.</p>
+  <p id="doneMsg">큰 화면을 봐. 엘프들이 네 장식을 만들어서 트리에 거는 중이야.<br>소원은 한 사람당 한 번만 보낼 수 있어요.</p>
 </main>
 
 <script>window.WISH_API="https://script.google.com/macros/s/AKfycbwewHA2g_mT1l_E-SeGIL5Ab_rlNAk84EiHZ75dp8c1ghiTfz9pyjWlkOlRbE2L_Tsl/exec";</script>
@@ -120,11 +134,17 @@ const call = (fn, ...a) => new Promise((res, rej) => {
       : fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(a[0]) });
     req.then(r => r.json()).then(res, rej);
   } else if (LIVE) { const r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn](...a); }
-  else setTimeout(() => res(fn === 'getConfig' ? { title: '우리 학교 소원트리', grades: ['고3', '고2', '고1', '중3', '중2', '중1'], classes: Array.from({length:35},(_, i)=>(i+1)+'구역'), maxLen: 200, mask: true, perDevice: 3, approval: false } : { ok: true }), 350);
+  else setTimeout(() => res(fn === 'getConfig' ? { title: '우리 학교 소원트리', grades: ['고3', '고2', '고1', '중3', '중2', '중1'], classes: Array.from({length:35},(_, i)=>(i+1)+'구역'), maxLen: 200, mask: true, perDevice: 3, approval: false, left: { bulb: 140, box: 140, orn: 120 } } : { ok: true }), 350);
 });
 const $ = id => document.getElementById(id);
-const WRAPS = [['red', '빨강', '#8E2228', '#E8C987'], ['green', '초록', '#1E513A', '#E8C987'], ['blue', '남색', '#22304A', '#C9A35C'], ['gold', '금색', '#B8914E', '#7A1D22']];
-const box = (b, r) => `<svg viewBox="0 0 48 44" aria-hidden="true"><rect x="3" y="15" width="42" height="28" fill="${b}" stroke="#23302A" stroke-width="${b === '#FBF8F1' ? 2 : 0}"/><rect x="0" y="9" width="48" height="10" fill="${b}" stroke="#23302A" stroke-width="${b === '#FBF8F1' ? 2 : 0}"/><rect x="21.5" y="9.5" width="6" height="34" fill="${r}"/><rect x="3.5" y="26" width="42" height="5" fill="${r}"/><path d="M24 9 C14 -2 6 4 15 9 Z M24 9 C34 -2 42 4 33 9 Z" fill="${r}"/></svg>`;
+const PIX = { ball: ['..y..', '.aha.', 'ahaaa', 'aaaad', '.add.'], star: ['..a..', '.aha.', 'aaaaa', '.aaa.', '.a.a.'], cane: ['.aha.', 'h...a', '....h', '....a', '....h'],
+  bell: ['..y..', '.aaa.', '.aha.', 'aaaaa', '..d..'], snow: ['a.a.a', '.aaa.', 'aahaa', '.aaa.', 'a.a.a'], box: ['.r.r.', 'aarad', 'rrrrr', 'aarad', 'aarad'], bulb: ['.....', '..g..', '.aha.', '.aaa.', '..a..'] };
+const COLS = [['red', '빨강', '#E0483B', '#8E1F28'], ['green', '초록', '#3FA66A', '#1E5E3A'], ['blue', '파랑', '#4A86D8', '#24447A'], ['gold', '금색', '#E8C060', '#A8803A'], ['pink', '분홍', '#F07AA8', '#B84A78'], ['white', '하양', '#F4EFE6', '#B9B2A6']];
+const KINDS = [['bulb', '전구', 'bulb'], ['box', '선물상자', 'box'], ['orn', '장식', 'star']];
+const SHAPES = [['ball', '공'], ['star', '별'], ['cane', '지팡이 사탕'], ['bell', '종'], ['snow', '눈송이']];
+const pixSVG = (name, color) => { const c = COLS.find(x => x[0] === color) || COLS[0], p = { a: c[2], d: c[3], h: '#FFFFFF', y: '#E8C060', r: color === 'gold' ? '#C8323C' : '#E8C060', g: '#8E9A96' };
+  const t = PIX[name]; let out = ''; t.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') out += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p[ch]}"/>`; }));
+  return `<svg viewBox="-.5 -.5 6 6" aria-hidden="true"><rect x="-.5" y="-.5" width="6" height="6" fill="#16241C"/>${out}</svg>`; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const short = s => { const m = String(s).match(/^(\d+)/); return m ? m[1] : String(s).slice(0, 1); };
 const opt = (name, value, label, extra = '', n = '') => `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"><span class="bub">${esc(n)}</span>${extra}<span class="t">${esc(label)}</span></label>`;
@@ -145,17 +165,30 @@ call('getConfig').then(c => {
     $('classes').classList.add('many'); $('classes').closest('.grid').classList.add('wide');
   } else if (c.classes.length > 6) $('classes').classList.add('two');
   if (c.grades.length > 4) $('grades').classList.add('two');
-  $('wraps').innerHTML = WRAPS.map(([k, n, b, r]) => opt('wrap', k, n, box(b, r))).join('');
-  document.querySelector('input[name=wrap]').checked = true;
+  const left = c.left || {};
+  $('kinds').innerHTML = KINDS.map(([k, n, icon]) => { const l = left[k], off = l === 0;
+    return `<label class="opt${off ? ' off' : ''}"><input type="radio" name="kind" value="${k}"${off ? ' disabled' : ''}><span class="bub"></span>${pixSVG(icon, 'gold')}<span class="t">${n}<span class="left">${off ? '자리가 다 찼어요' : (l != null ? `남은 자리 ${l}` : '')}</span></span></label>`; }).join('');
+  $('shapes').innerHTML = SHAPES.map(([k, n]) => opt('shape', k, n, pixSVG(k, 'gold'))).join('');
+  $('colors').innerHTML = COLS.map(([k, n, a]) => opt('color', k, n, `<span class="sw" style="background:${a}"></span>`)).join('');
+  (document.querySelector('input[name=kind]:not([disabled])') || {}).checked = true;
+  document.querySelector('input[name=shape]').checked = true; document.querySelector('input[name=color]').checked = true;
+  ['kinds', 'shapes', 'colors'].forEach(id => $(id).addEventListener('change', preview)); preview();
   $('wish').maxLength = c.maxLen; $('cnt').textContent = `0/${c.maxLen}`;
   if (!c.mask) $('maskNote').textContent = '큰 화면에 이름이 그대로 나와요.';
   limit();
 });
+function preview() {
+  const k = val('kind') || 'box', sh = val('shape') || 'ball', c = val('color') || 'red';
+  $('shapeSet').hidden = k !== 'orn';
+  const name = k === 'orn' ? sh : k, cn = (COLS.find(x => x[0] === c) || COLS[0])[1], sn = (SHAPES.find(x => x[0] === sh) || SHAPES[0])[1];
+  $('pvImg').innerHTML = pixSVG(name, c);
+  $('pvTxt').textContent = `${cn} ${k === 'orn' ? sn + ' 장식이' : k === 'bulb' ? '전구가' : '선물상자가'} 트리에 걸려요. 엘프들이 만들어서 산타가 걸어줄 거야.`;
+}
 const showDone = (h, m) => { if (h) $('doneH').textContent = h; if (m) $('doneMsg').textContent = m; $('form').style.display = 'none'; $('done').style.display = 'block'; scrollTo(0, 0); const s = $('stamp'); s.classList.remove('on'); setTimeout(() => s.classList.add('on'), 120); };
-const limit = () => { if (sent() >= 1) showDone('이미 소원을 보냈어요', '소원은 한 사람당 한 번만 보낼 수 있어요. 큰 화면에서 네 상자를 찾아봐!'); };
+const limit = () => { if (sent() >= 1) showDone('이미 소원을 보냈어요', '소원은 한 사람당 한 번만 보낼 수 있어요. 큰 화면 트리에서 네 장식을 찾아봐!'); };
 $('wish').addEventListener('input', () => { $('cnt').textContent = `${$('wish').value.length}/${cfg ? cfg.maxLen : 200}`; });
 $('go').addEventListener('click', () => {
-  const d = { grade: val('grade'), cls: val('cls'), name: $('nm').value.trim(), wish: $('wish').value.trim(), color: val('wrap') || 'red' };
+  const d = { grade: val('grade'), cls: val('cls'), name: $('nm').value.trim(), wish: $('wish').value.trim(), kind: val('kind'), shape: val('kind') === 'orn' ? val('shape') : '', color: val('color') || 'red' };
   const miss = !d.name ? ['nm', '성명 칸을 채워줘.'] : !d.grade ? [null, '학년을 골라줘.'] : !d.cls ? [null, '구역을 골라줘.'] : d.wish.length < 2 ? ['wish', '소원을 적어줘.'] : null;
   if (miss) { $('msg').textContent = miss[1]; if (miss[0]) $(miss[0]).focus(); return; }
   $('go').disabled = true; $('go').textContent = '접수하는 중…'; $('msg').textContent = '';
